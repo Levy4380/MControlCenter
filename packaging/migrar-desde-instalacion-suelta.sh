@@ -23,7 +23,8 @@ for p in /usr/libexec/mcontrolcenter-once /etc/xdg/autostart/mcontrolcenter.desk
     mkdir -p "$BK$(dirname "$p")"; mv "$p" "$BK$p"; echo "==> guardado y quitado $p"
 done
 
-# 3) Restos en cada cuenta: enlace o copia de la config, autostart propio y lanzador viejo.
+# 3) Restos en cada cuenta: enlace o copia de la config, autostart propio, lanzador viejo
+#    y entrada de menú propia (tapa la del paquete y queda oculta sin el lanzador viejo).
 for u in personal tonica; do
     h=$(getent passwd "$u" | cut -d: -f6)
     for rel in .config/MControlCenter.conf .config/autostart/mcontrolcenter.desktop .local/bin/mcontrolcenter-once \
