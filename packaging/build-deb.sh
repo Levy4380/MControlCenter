@@ -4,7 +4,8 @@
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CODENAME="$(. /etc/os-release && echo "$VERSION_CODENAME")"
-REV="$(git -C "$REPO" rev-parse --short HEAD)"
+# Número de commits primero: así cada build nuevo es una versión mayor para apt.
+REV="$(git -C "$REPO" rev-list --count HEAD).$(git -C "$REPO" rev-parse --short HEAD)"
 [ -z "$(git -C "$REPO" status --porcelain -- src packaging CMakeLists.txt)" ] || REV="$REV.cambios"
 mkdir -p "$REPO/dist"
 docker run --rm -v "$REPO:/src:ro" -v "$REPO/dist:/out" -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" -e REV="$REV" \
