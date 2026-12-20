@@ -421,6 +421,15 @@ void Operate::setUserMode(user_mode userMode) const {
         msiEcHelper.setFanMode(fanMode);
     }
 
+    // Fork Levy4380: msi-ec deja los ventiladores en automático al cambiar de modo,
+    // aunque la config pida la curva avanzada; volver a ponerla (salvo en silencioso,
+    // que usa su propio modo de ventilador).
+    if (fanMode == fan_mode::auto_fan_mode) {
+        Settings s;
+        if (s.isValueExist(settingsGroup + "fanModeAdvanced") && s.getValue(settingsGroup + "fanModeAdvanced").toBool())
+            setFanModeAdvanced(true);
+    }
+
     if (msiEcHelper.hasSuperBattery()) {
         msiEcHelper.setSuperBattery(superBattery);
     }
