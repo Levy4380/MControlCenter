@@ -17,6 +17,7 @@
  */
 
 #include "helper.h"
+#include <QFile>
 #include "msi-ec.h"
 #include "readwrite.h"
 #include <QCoreApplication>
@@ -66,8 +67,26 @@ bool Helper::loadEcSysModule() const {
     return false;
 }
 
+// Fork Levy4380: en kernels con ec_sys integrado (Debian: CONFIG_ACPI_EC_DEBUGFS=y)
+// modprobe no hace nada y la escritura queda apagada, así que la curva y el modo
+// avanzado de ventiladores fallaban en silencio. El parámetro se puede activar en
+// caliente: el helper corre como root y lo enciende al arrancar.
+static void enableEcSysWrite() {
+    QFile param("/sys/module/ec_sys/parameters/write_support");
+    if (!param.exists())
+        return;
+    if (param.open(QIODevice::ReadOnly) && param.readAll().trimmed() == "Y")
+        return;
+    param.close();
+    if (param.open(QIODevice::WriteOnly) && param.write("Y") == 1)
+        fprintf(stderr, "%s\n", "ec_sys: escritura activada");
+    else
+        fprintf(stderr, "%s\n", "ec_sys: no se pudo activar la escritura");
+}
+
 int main(int argc, char *argv[]) {
     QCoreApplication a(argc, argv);
+    enableEcSysWrite();
 
     QObject obj;
     auto *helper = new Helper(&obj);
