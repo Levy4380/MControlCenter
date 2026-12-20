@@ -26,7 +26,8 @@ done
 # 3) Restos en cada cuenta: enlace o copia de la config, autostart propio y lanzador viejo.
 for u in personal tonica; do
     h=$(getent passwd "$u" | cut -d: -f6)
-    for rel in .config/MControlCenter.conf .config/autostart/mcontrolcenter.desktop .local/bin/mcontrolcenter-once; do
+    for rel in .config/MControlCenter.conf .config/autostart/mcontrolcenter.desktop .local/bin/mcontrolcenter-once \
+               .local/share/applications/mcontrolcenter.desktop; do
         p="$h/$rel"; [ -e "$p" ] || [ -L "$p" ] || continue
         mkdir -p "$BK/$u/$(dirname "$rel")"; mv "$p" "$BK/$u/$rel"; echo "==> $u: guardado y quitado ~/$rel"
     done
