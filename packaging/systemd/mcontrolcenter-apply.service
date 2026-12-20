@@ -1,0 +1,11 @@
+[Unit]
+Description=MControlCenter: aplicar ventiladores y modo guardados
+After=dbus.service systemd-modules-load.service
+ConditionPathExists=/etc/mcontrolcenter/MControlCenter.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mcontrolcenter --apply
+
+[Install]
+WantedBy=multi-user.target

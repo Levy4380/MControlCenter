@@ -1,0 +1,12 @@
+Package: mcontrolcenter
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Levy4380 <noreply@github.com>
+Depends: @DEPENDS@
+Section: utils
+Priority: optional
+Homepage: https://github.com/Levy4380/MControlCenter
+Description: MSI laptop control (fans, mode, battery) - shared system-wide config
+ Fork of MControlCenter: one config in /etc/mcontrolcenter for every account,
+ applied at boot and after resume by a system service; only root and the
+ sudo group may talk to the root helper.

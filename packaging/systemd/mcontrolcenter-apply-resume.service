@@ -1,0 +1,11 @@
+[Unit]
+Description=MControlCenter: volver a aplicar la config al despertar
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+ConditionPathExists=/etc/mcontrolcenter/MControlCenter.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mcontrolcenter --apply
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

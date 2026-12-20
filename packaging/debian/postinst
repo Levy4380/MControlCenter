@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    install -d -o root -g sudo -m 2775 /etc/mcontrolcenter
+    # Config compartida anterior (enlace + ACL en /var/lib) → /etc, una sola vez.
+    OLD=/var/lib/mcontrolcenter/MControlCenter.conf
+    NEW=/etc/mcontrolcenter/MControlCenter.conf
+    if [ ! -e "$NEW" ] && [ -f "$OLD" ]; then
+        install -o root -g sudo -m 664 "$OLD" "$NEW"
+        echo "mcontrolcenter: config copiada de $OLD a $NEW"
+    fi
+    [ -e "$NEW" ] && chown root:sudo "$NEW" && chmod 664 "$NEW"
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    systemctl reload dbus >/dev/null 2>&1 || true
+    systemctl enable mcontrolcenter-apply.service mcontrolcenter-apply-resume.service >/dev/null 2>&1 || true
+    systemctl start mcontrolcenter-apply.service >/dev/null 2>&1 || true
+fi
+exit 0

@@ -20,7 +20,15 @@
 #include <sstream>
 #include "settings.h"
 
-QSettings settings("MControlCenter");
+// Config única para todo el equipo (fork Levy4380): la aplica el servicio de
+// sistema al arrancar y al volver de la suspensión, y la edita la ventana.
+// MCONTROLCENTER_CONFIG permite otra ruta (pruebas).
+static QString configPath() {
+    const QByteArray env = qgetenv("MCONTROLCENTER_CONFIG");
+    return env.isEmpty() ? QStringLiteral("/etc/mcontrolcenter/MControlCenter.conf") : QString::fromLocal8Bit(env);
+}
+
+QSettings settings(configPath(), QSettings::IniFormat);
 
 QVariant Settings::getValue(const QString &key) {
     return settings.value(key);

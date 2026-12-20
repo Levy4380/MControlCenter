@@ -20,8 +20,43 @@
 #include <QApplication>
 #include <QTranslator>
 #include <QDBusConnectionInterface>
+#include <QCoreApplication>
+#include <QTimer>
+#include <cstring>
+#include "operate.h"
+
+// mcontrolcenter --apply: aplica la config guardada sin abrir la ventana y sale.
+// Lo usa mcontrolcenter-apply.service (al arrancar y al volver de la suspensión).
+static int applySettings(int argc, char *argv[]) {
+    QCoreApplication app(argc, argv);
+    Operate operate;
+    if (!operate.isMsiEcLoaded() && !operate.isEcSysModuleLoaded() && !operate.loadEcSysModule()) {
+        fprintf(stderr, "mcontrolcenter: ni msi-ec ni ec_sys están cargados\n");
+        operate.closeHelperApp();
+        return 1;
+    }
+    if (!operate.updateEcData()) {
+        fprintf(stderr, "mcontrolcenter: no se pudo leer el EC\n");
+        operate.closeHelperApp();
+        return 1;
+    }
+    operate.doProbe();
+    operate.loadSettings();
+    // Las escrituras son mensajes D-Bus sin respuesta: una lectura bloqueante
+    // garantiza que el helper ya las recibió antes de pedirle que se cierre.
+    operate.updateEcData();
+    operate.closeHelperApp();
+    QTimer::singleShot(300, &app, &QCoreApplication::quit);
+    app.exec();
+    fprintf(stderr, "mcontrolcenter: config aplicada\n");
+    return 0;
+}
 
 int main(int argc, char *argv[]) {
+    for (int i = 1; i < argc; i++)
+        if (std::strcmp(argv[i], "--apply") == 0)
+            return applySettings(argc, argv);
+
     const QString serviceName = "io.github.dmitry_s93.MControlCenter";
 
     if (QDBusConnection::sessionBus().interface()->isServiceRegistered(serviceName)) {
