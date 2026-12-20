@@ -64,7 +64,7 @@ private:
     void updateWebCamState() const;
     void updateFnSuperSwapState();
     void updateCoolerBoostState() const;
-    void updateUserMode();
+    void updateUserMode(bool readEc = true);
     void updateFanMode();
     void updateFanSpeedSettings();
 

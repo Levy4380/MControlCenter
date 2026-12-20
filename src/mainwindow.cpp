@@ -235,6 +235,8 @@ void MainWindow::updateData() {
         updateCpuTemp();
         updateGpuTemp();
         updateFanMode();
+        // El modo lo puede cambiar la ventana de otra cuenta: mostrar el del EC.
+        updateUserMode(false);
         updateFan1Speed();
         updateFan2Speed();
         updateKeyboardBrightness();
@@ -431,8 +433,8 @@ void MainWindow::updateCoolerBoostState() const {
     coolerBoostAction->setChecked(operate.getCoolerBoostState());
 }
 
-void MainWindow::updateUserMode() {
-    if (operate.updateEcData()) {
+void MainWindow::updateUserMode(bool readEc) {
+    if (!readEc || operate.updateEcData()) {
         switch (operate.getUserMode()) {
             case user_mode::balanced_mode:
                 ui->balancedModeRadioButton->setChecked(true);

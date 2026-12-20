@@ -30,12 +30,17 @@ static QString configPath() {
 
 QSettings settings(configPath(), QSettings::IniFormat);
 
+// Varias cuentas pueden tener la ventana abierta a la vez y todas escriben el
+// mismo archivo: sync() vuelve a leerlo si otro proceso lo cambió, para no
+// trabajar con una copia vieja en memoria.
 QVariant Settings::getValue(const QString &key) {
+    settings.sync();
     return settings.value(key);
 }
 
 QVector<int> Settings::getValueVector(const QString &key) {
     QVector<int> value;
+    settings.sync();
     std::stringstream string_stream(settings.value(key).toString().toStdString());
     while (string_stream.good()) {
         std::string a;
@@ -46,6 +51,7 @@ QVector<int> Settings::getValueVector(const QString &key) {
 }
 
 void Settings::setValue(const QString &key, const QVariant &value) {
+    settings.sync();
     if (settings.value(key) == value)
         return;
     settings.setValue(key, value);
@@ -59,6 +65,7 @@ void Settings::setValue(const QString &key, const QVector<int> &value) {
         if (i < value.size() - 1)
             resValue.append("|");
     }
+    settings.sync();
     if (settings.value(key) == resValue)
         return;
     settings.setValue(key, resValue);
@@ -66,6 +73,7 @@ void Settings::setValue(const QString &key, const QVector<int> &value) {
 }
 
 bool Settings::isValueExist(const QString &key) {
+    settings.sync();
     if (settings.contains(key))
         return true;
     return false;
