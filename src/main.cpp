@@ -44,7 +44,7 @@ static int applySettings(int argc, char *argv[]) {
     operate.loadSettings();
     // Las escrituras son mensajes D-Bus sin respuesta: una lectura bloqueante
     // garantiza que el helper ya las recibió antes de pedirle que se cierre.
-    operate.updateEcData();
+    (void) operate.updateEcData();
     operate.closeHelperApp();
     QTimer::singleShot(300, &app, &QCoreApplication::quit);
     app.exec();
